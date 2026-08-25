@@ -1,13 +1,9 @@
-import React, { useEffect, useState, useCallback } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import {
-  getSupportMessages,
-  addSupportMessage,
-  updateSupportThreadStatus,
-} from '../lib/firestoreDb.js'
-import { db, doc, getDoc } from '../lib/firebase.js'
+import { addSupportMessage, updateSupportThreadStatus } from '../lib/firestoreDb.js'
+import { db, doc, onSnapshot, collection, query, where } from '../lib/firebase.js'
 import { useAuth } from '../lib/AuthContext.jsx'
-import { ArrowLeft, Send, ShieldCheck, User } from 'lucide-react'
+import { ArrowLeft, Send, ShieldCheck } from 'lucide-react'
 
 export default function SupportThread() {
   const { id } = useParams()
@@ -17,29 +13,50 @@ export default function SupportThread() {
   const [reply, setReply] = useState('')
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
+  const bottomRef = useRef(null)
 
-  const load = useCallback(async () => {
-    try {
-      const threadRef = doc(db, 'support_threads', id)
-      const threadSnap = await getDoc(threadRef)
-      if (!threadSnap.exists()) {
-        setError('Ticket not found in database.')
+  // Real-time thread doc — status changes (e.g. admin closing the ticket)
+  // appear instantly without a refresh.
+  useEffect(() => {
+    const threadRef = doc(db, 'support_threads', id)
+    const unsubscribe = onSnapshot(
+      threadRef,
+      (snap) => {
+        if (!snap.exists()) {
+          setError('Ticket not found in database.')
+          setThread(null)
+          return
+        }
+        setThread({ id: snap.id, ...snap.data() })
+      },
+      (err) => {
+        setError(err.message || 'Failed to load thread')
         setThread(null)
-        return
       }
-      setThread({ id: threadSnap.id, ...threadSnap.data() })
+    )
+    return () => unsubscribe()
+  }, [id])
 
-      const msgs = await getSupportMessages(id)
-      setMessages(msgs)
-    } catch (err) {
-      setError(err.message || 'Failed to load thread')
-      setThread(null)
-    }
+  // Real-time messages — new replies from either side appear instantly.
+  useEffect(() => {
+    const msgsRef = collection(db, 'support_messages')
+    const q = query(msgsRef, where('thread_id', '==', id))
+    const unsubscribe = onSnapshot(
+      q,
+      (snap) => {
+        const msgs = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0))
+        setMessages(msgs)
+      },
+      (err) => setError(err.message || 'Failed to load messages')
+    )
+    return () => unsubscribe()
   }, [id])
 
   useEffect(() => {
-    load()
-  }, [load])
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+  }, [messages.length])
 
   const handleReply = async (e) => {
     e.preventDefault()
@@ -48,7 +65,7 @@ export default function SupportThread() {
     try {
       await addSupportMessage(id, user.uid, reply.trim(), profile?.username || user.email)
       setReply('')
-      await load()
+      // No manual reload — the onSnapshot listener above picks this up instantly.
     } catch (err) {
       setError(err.message || 'Failed to send reply')
     } finally {
@@ -61,7 +78,7 @@ export default function SupportThread() {
     const next = thread.status === 'open' ? 'closed' : 'open'
     try {
       await updateSupportThreadStatus(id, next)
-      await load()
+      // No manual reload — the onSnapshot listener above picks this up instantly.
     } catch (err) {
       setError(err.message || 'Failed to toggle status')
     }
@@ -138,6 +155,7 @@ export default function SupportThread() {
             </div>
           )
         })}
+        <div ref={bottomRef} />
       </div>
 
       {thread.status === 'open' ? (
