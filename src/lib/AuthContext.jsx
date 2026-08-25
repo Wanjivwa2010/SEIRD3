@@ -36,7 +36,7 @@ export function AuthProvider({ children }) {
           username,
           email: userEmail || '',
           is_admin: isAdmin,
-          subscription_expiry: new Date(Date.now() + 365 * 86400000).toISOString(),
+          subscription_expiry: null,
           created_at: new Date().toISOString(),
         }
         await setDoc(profileRef, newProfile)
@@ -49,7 +49,7 @@ export function AuthProvider({ children }) {
         username: displayName || (userEmail ? userEmail.split('@')[0] : 'User'),
         email: userEmail || '',
         is_admin: userEmail === 'wanjivwasiwale@gmail.com',
-        subscription_expiry: new Date(Date.now() + 365 * 86400000).toISOString(),
+        subscription_expiry: null,
       })
     }
   }
@@ -100,7 +100,7 @@ export function AuthProvider({ children }) {
         username: username || email.split('@')[0],
         email,
         is_admin: isAdmin,
-        subscription_expiry: new Date(Date.now() + 365 * 86400000).toISOString(),
+        subscription_expiry: null,
         created_at: new Date().toISOString(),
       }
       await setDoc(profileRef, newProfile)
