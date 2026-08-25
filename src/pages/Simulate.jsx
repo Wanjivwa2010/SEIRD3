@@ -8,6 +8,7 @@ import { GeminiChat } from '../components/GeminiChat.jsx'
 import { SeirdSimulationEngine } from '../components/SeirdSimulationEngine.tsx'
 import { SpatialAreaMap } from '../components/SpatialAreaMap.tsx'
 import { SubscriptionBillingManager } from '../components/SubscriptionBillingManager'
+import InstitutionPicker from '../components/InstitutionPicker.jsx'
 import { downloadCsvFile } from '../lib/exportCsv'
 import { Bot, Play, Save, CheckCircle, Sparkles, Activity, Layers, Sliders, Download, Lock, Compass, MapPin } from 'lucide-react'
 
@@ -292,6 +293,12 @@ export default function Simulate() {
               Differential Eqs
             </span>
           </div>
+
+          <InstitutionPicker
+            onSelect={({ name, areaM2 }) =>
+              setForm((f) => ({ ...f, location: name, campus_area_m2: areaM2 }))
+            }
+          />
 
           <Field label="Location name">
             <input
