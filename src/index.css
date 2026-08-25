@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-feature-settings: "ss01";
+  }
+  :focus-visible {
+    outline: 2px solid theme('colors.signal.500');
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  .field-card {
+    @apply bg-white border border-sentinel-200/70 rounded-lg shadow-[0_1px_0_0_rgba(15,31,28,0.04)];
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-sentinel-700 text-paper px-4 py-2.5
+           font-body font-medium text-sm tracking-wide hover:bg-sentinel-800 active:bg-sentinel-900
+           transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-sentinel-300 text-sentinel-800
+           px-4 py-2.5 font-body font-medium text-sm hover:bg-sentinel-50 transition-colors
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-signal {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-signal-500 text-white px-4 py-2.5
+           font-body font-medium text-sm hover:bg-signal-600 transition-colors
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .field-input {
+    @apply w-full rounded-md border border-sentinel-300 bg-white px-3 py-2 text-sm font-body text-ink
+           focus:border-sentinel-600 focus:ring-1 focus:ring-sentinel-600 outline-none transition-colors;
+  }
+  .field-label {
+    @apply block text-xs font-mono uppercase tracking-wider text-sentinel-700 mb-1;
+  }
+}
