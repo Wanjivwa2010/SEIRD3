@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { getSupportThreads, createSupportThread } from '../lib/firestoreDb.js'
+import { createSupportThread } from '../lib/firestoreDb.js'
+import { db, collection, query, where, onSnapshot } from '../lib/firebase.js'
 import { useAuth } from '../lib/AuthContext.jsx'
-import { LifeBuoy, PlusCircle, MessageSquare, Clock, CheckCircle2 } from 'lucide-react'
+import { LifeBuoy, PlusCircle, MessageSquare, Clock } from 'lucide-react'
 
 export default function Support() {
   const { user, profile, isAdmin } = useAuth()
@@ -14,19 +15,28 @@ export default function Support() {
   const [creating, setCreating] = useState(false)
   const navigate = useNavigate()
 
-  const loadThreads = async () => {
-    if (!user) return
-    try {
-      const data = await getSupportThreads(user.uid, isAdmin)
-      setThreads(data)
-    } catch (err) {
-      console.error('Support threads error:', err)
-      setError(err.message || 'Failed to load tickets')
-    }
-  }
-
+  // Real-time listener: tickets update instantly (new tickets, status changes,
+  // new replies bumping updated_at) with no manual refresh needed.
   useEffect(() => {
-    loadThreads()
+    if (!user) return
+    const threadsRef = collection(db, 'support_threads')
+    const q = isAdmin ? threadsRef : query(threadsRef, where('user_id', '==', user.uid))
+
+    const unsubscribe = onSnapshot(
+      q,
+      (snap) => {
+        const data = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => new Date(b.updated_at || b.created_at || 0) - new Date(a.updated_at || a.created_at || 0))
+        setThreads(data)
+      },
+      (err) => {
+        console.error('Support threads listener error:', err)
+        setError(err.message || 'Failed to load tickets')
+      }
+    )
+
+    return () => unsubscribe()
   }, [user?.uid, isAdmin])
 
   const handleCreate = async (e) => {
