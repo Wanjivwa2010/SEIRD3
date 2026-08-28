@@ -28,10 +28,12 @@ export default function Navbar() {
         ['/history', 'History'],
         ['/subscribe', 'Membership'],
         ['/support', 'Support'],
+        ['/about', 'About'],
         ...(isAdmin ? [['/admin', 'Admin Console']] : []),
       ]
     : [
         ['/map', 'Spatial Map'],
+        ['/about', 'About'],
       ]
 
   return (
