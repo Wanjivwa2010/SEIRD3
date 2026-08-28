@@ -5,6 +5,7 @@ import Footer from './components/Footer.jsx'
 import { RequireAuth, RequireAdmin } from './components/RouteGuards.jsx'
 
 import Landing from './pages/Landing.jsx'
+import AboutUs from './pages/AboutUs.jsx'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
 import Simulate from './pages/Simulate.jsx'
@@ -26,6 +27,7 @@ export default function App() {
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/about" element={<AboutUs />} />
           <Route path="/map" element={<SpatialMap />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
